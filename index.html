@@ -1,0 +1,658 @@
+
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101317">
+<title>Rally Tripmeter Pro</title>
+<style>
+:root{color-scheme:dark;--bg:#101317;--panel:#1a2026;--panel2:#242c34;--line:#35404a;--text:#f4f6f8;--muted:#9aa6b2;--accent:#ff6b24;--green:#49d49a;--yellow:#ffc857;--red:#ff6262;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text)}
+button,input,select{font:inherit}
+.app{width:min(100%,760px);margin:auto;padding:env(safe-area-inset-top) 14px calc(24px + env(safe-area-inset-bottom))}
+header{display:flex;align-items:center;justify-content:space-between;padding:17px 3px}
+.brand{font-weight:950;letter-spacing:.13em;font-size:14px}
+.brand span{color:var(--accent)}
+.sub{font-size:10px;color:var(--muted);letter-spacing:.15em;margin-top:4px}
+.gpsstatus{font-size:11px;color:var(--muted);display:flex;align-items:center;gap:7px}
+.dot{width:8px;height:8px;border-radius:50%;background:#68737e}
+.dot.live{background:var(--green);box-shadow:0 0 10px #49d49a88}
+.hero{background:linear-gradient(145deg,#252e37,#171c22 75%);border:1px solid var(--line);border-radius:20px;padding:18px;box-shadow:0 12px 34px #0003}
+.herohead,.sectionhead{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.eyebrow,.sectionhead strong{font-size:11px;letter-spacing:.15em;color:var(--muted);font-weight:800}
+.units{display:flex;background:#10151a;padding:4px;border-radius:10px;gap:3px}
+.units button{border:0;background:none;color:var(--muted);padding:7px 12px;border-radius:7px;font-weight:900}
+.units button.active{background:var(--accent);color:#17120f}
+.distance{font-size:clamp(53px,14vw,94px);font-weight:850;letter-spacing:-.065em;line-height:1.05;margin:22px 0 5px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.distance small{font-size:.25em;color:var(--muted);letter-spacing:0;margin-left:7px}
+.tripcaption{font-size:11px;color:var(--muted)}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:17px}
+.metric{background:#10151a99;border:1px solid #ffffff0d;border-radius:11px;padding:11px 9px}
+.metric label,.infocard label{display:block;color:var(--muted);font-size:9px;letter-spacing:.12em;text-transform:uppercase;margin-bottom:6px}
+.metric strong{font-size:clamp(19px,5vw,26px);font-variant-numeric:tabular-nums}
+.metric em{font-size:9px;color:var(--muted);font-style:normal;margin-left:3px}
+.controls{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:12px 0}
+.btn{min-height:49px;border:1px solid var(--line);border-radius:12px;background:var(--panel2);color:var(--text);font-weight:850;cursor:pointer;padding:10px}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#17120f}
+.btn:disabled{opacity:.4}
+.btn:active{transform:scale(.985)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:14px;margin-top:11px}
+.sectionhead{margin-bottom:11px}
+.sectionhead span{font-size:10px;color:var(--muted)}
+.adjustgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+.adjustgrid .btn{min-height:42px;padding:7px}
+.adjustgrid .plus{color:var(--accent)}
+.manual{display:flex;gap:7px;margin-top:9px}
+.manual input,.field input,.field select{width:100%;min-width:0;background:#10151a;color:var(--text);border:1px solid var(--line);border-radius:9px;padding:10px}
+.manual button{background:var(--accent);color:#17120f;border:0;border-radius:9px;padding:0 15px;font-weight:900}
+.infos{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.infocard{background:#11171d;border:1px solid var(--line);border-radius:10px;padding:10px}
+.infocard strong{font-size:13px;font-variant-numeric:tabular-nums}
+.fieldgrid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.field label{display:block;font-size:10px;color:var(--muted);letter-spacing:.1em;text-transform:uppercase;margin-bottom:5px}
+.field input,.field select{font-size:13px}
+.rowbtn{display:flex;gap:8px;margin-top:10px}
+.rowbtn .btn{flex:1;min-height:42px}
+.splits{width:100%;border-collapse:collapse;font-size:12px}
+.splits th{text-align:left;color:var(--muted);font-size:9px;letter-spacing:.1em;text-transform:uppercase;padding:8px 5px;border-bottom:1px solid var(--line)}
+.splits td{padding:9px 5px;border-bottom:1px solid #ffffff0c;font-variant-numeric:tabular-nums}
+.splits tr:last-child td{border-bottom:0}
+.empty{font-size:11px;color:var(--muted);padding:8px 0}
+.message{font-size:11px;line-height:1.5;color:var(--muted);padding:12px 3px}
+.message.warn{color:var(--yellow)}
+.message.error{color:var(--red)}
+.smallnote{font-size:10px;color:var(--muted);line-height:1.45;margin:9px 0 0}
+@media(min-width:600px){.app{padding-left:22px;padding-right:22px}.hero{padding:24px}.panel{padding:16px}}
+</style>
+</head>
+<body>
+<main class="app">
+
+<header>
+<div>
+<div class="brand">RALLY<span> / </span>TRIPMETER PRO</div>
+<div class="sub">GPS DISTANCE & STAGE INSTRUMENT</div>
+</div>
+<div class="gpsstatus">
+<i class="dot" id="dot"></i>
+<span id="gpsStatus">GPS STOPPED</span>
+</div>
+</header>
+
+<section class="hero">
+<div class="herohead">
+<div class="eyebrow">TRIP DISTANCE</div>
+<div class="units">
+<button id="km" class="active">KM</button>
+<button id="mi">MI</button>
+</div>
+</div>
+
+<div class="distance" id="distance">0.000<small>KM</small></div>
+<div class="tripcaption">Live trip · GPS distance with manual correction</div>
+
+<div class="metrics">
+<div class="metric">
+<label>Speed</label>
+<strong id="speed">0</strong>
+<em class="speedunit">km/h</em>
+</div>
+<div class="metric">
+<label>Average</label>
+<strong id="average">0</strong>
+<em class="speedunit">km/h</em>
+</div>
+<div class="metric">
+<label>Maximum</label>
+<strong id="maximum">0</strong>
+<em class="speedunit">km/h</em>
+</div>
+</div>
+</section>
+
+<div class="controls">
+<button class="btn primary" id="start">▶ START GPS</button>
+<button class="btn" id="pause" disabled>Ⅱ PAUSE</button>
+<button class="btn" id="zero">↺ ZERO TRIP</button>
+<button class="btn" id="wake">☼ KEEP AWAKE: OFF</button>
+</div>
+
+<section class="panel">
+<div class="sectionhead">
+<strong>TRIP CORRECTION</strong>
+<span>Adjust displayed distance</span>
+</div>
+
+<div class="adjustgrid">
+<button class="btn" data-adjust="-1">−1.000</button>
+<button class="btn" data-adjust="-0.1">−0.100</button>
+<button class="btn plus" data-adjust="0.1">+0.100</button>
+<button class="btn plus" data-adjust="1">+1.000</button>
+</div>
+
+<div class="manual">
+<input id="manualValue" type="number" step="0.001" min="0" inputmode="decimal" placeholder="Enter exact trip distance">
+<button id="manualSet">SET</button>
+</div>
+
+<div class="rowbtn">
+<button class="btn" id="reverse">↶ REVERSE CORRECTION</button>
+<button class="btn" id="split">＋ RECORD SPLIT</button>
+</div>
+
+<p class="smallnote">Reverse correction subtracts the entered amount from the trip. Split records the current trip reading without resetting it.</p>
+</section>
+
+<section class="panel">
+<div class="sectionhead">
+<strong>CALIBRATION</strong>
+<span>Match a known distance</span>
+</div>
+
+<div class="fieldgrid">
+<div class="field">
+<label>Measured trip</label>
+<input id="measured" type="number" min="0" step="0.001" placeholder="Current reading">
+</div>
+<div class="field">
+<label>Known distance</label>
+<input id="known" type="number" min="0.001" step="0.001" placeholder="Official distance">
+</div>
+</div>
+
+<div class="rowbtn">
+<button class="btn primary" id="calibrate">APPLY CALIBRATION</button>
+<button class="btn" id="calReset">RESET FACTOR</button>
+</div>
+
+<p class="smallnote" id="factorText">Calibration factor: 1.000000 · Applied to subsequent GPS distance only.</p>
+</section>
+
+<section class="panel">
+<div class="sectionhead">
+<strong>GPS & DISPLAY</strong>
+<span>Live receiver data</span>
+</div>
+
+<div class="infos">
+<div class="infocard">
+<label>GPS accuracy</label>
+<strong id="accuracy">—</strong>
+</div>
+<div class="infocard">
+<label>Heading</label>
+<strong id="heading">—</strong>
+</div>
+<div class="infocard">
+<label>Elapsed time</label>
+<strong id="elapsed">00:00:00</strong>
+</div>
+<div class="infocard">
+<label>Accepted fixes</label>
+<strong id="updates">0</strong>
+</div>
+</div>
+
+<div class="fieldgrid" style="margin-top:11px">
+<div class="field">
+<label>Display size</label>
+<select id="displaySize">
+<option value="normal">Standard</option>
+<option value="large">Large digits</option>
+<option value="max">Maximum digits</option>
+</select>
+</div>
+<div class="field">
+<label>GPS filter</label>
+<select id="filter">
+<option value="strict">Strict · 15m accuracy</option>
+<option value="balanced" selected>Balanced · 25m accuracy</option>
+<option value="relaxed">Relaxed · 50m accuracy</option>
+</select>
+</div>
+</div>
+</section>
+
+<section class="panel">
+<div class="sectionhead">
+<strong>STAGE SPLITS</strong>
+<span id="splitCount">0 recorded</span>
+</div>
+
+<div id="splitList" class="empty">No splits recorded yet.</div>
+
+<div class="rowbtn">
+<button class="btn" id="undoSplit">UNDO LAST</button>
+<button class="btn" id="clearSplits">CLEAR SPLITS</button>
+</div>
+</section>
+
+<div class="message" id="message">
+Start GPS and allow location access. Use an HTTPS website. GPS distance is an estimate and should be checked against a calibrated motorsport instrument.
+</div>
+</main>
+
+<script>
+(()=>{
+'use strict';
+
+const $=id=>document.getElementById(id);
+const KM_TO_MI=.6213711922;
+
+const S={
+ active:false,
+ unit:'km',
+ watch:null,
+ wake:null,
+ wakeOn:false,
+ trip:0,
+ factor:1,
+ max:0,
+ speed:0,
+ last:null,
+ started:0,
+ elapsed:0,
+ updates:0,
+ splits:[],
+ timer:null
+};
+
+const maxAcc=()=>({
+ strict:15,
+ balanced:25,
+ relaxed:50
+}[$('filter').value]);
+
+const dist=()=>S.unit==='km'?S.trip:S.trip*KM_TO_MI;
+const speedVal=v=>S.unit==='km'?v:v*KM_TO_MI;
+const speedUnit=()=>S.unit==='km'?'km/h':'mph';
+const f=(v,n=1)=>Number.isFinite(v)?v.toFixed(n):'—';
+
+function elapsed(){
+ return S.elapsed+(S.active?Date.now()-S.started:0);
+}
+
+function time(ms){
+ let s=Math.floor(ms/1000),
+ h=Math.floor(s/3600),
+ m=Math.floor(s%3600/60),
+ z=s%60;
+ return [h,m,z].map(x=>String(x).padStart(2,'0')).join(':');
+}
+
+function avg(){
+ let h=elapsed()/3600000;
+ return h>0?S.trip/h:0;
+}
+
+function msg(t,kind=''){
+ $('message').textContent=t;
+ $('message').className='message '+kind;
+}
+
+function render(){
+ $('distance').innerHTML=f(dist(),3)+'<small>'+S.unit.toUpperCase()+'</small>';
+
+ $('speed').textContent=f(speedVal(S.speed),0);
+ $('average').textContent=f(speedVal(avg()),0);
+ $('maximum').textContent=f(speedVal(S.max),0);
+
+ document.querySelectorAll('.speedunit').forEach(x=>{
+  x.textContent=speedUnit();
+ });
+
+ $('dot').classList.toggle('live',S.active);
+ $('gpsStatus').textContent=S.active?'GPS LIVE':'GPS STOPPED';
+
+ $('start').disabled=S.active;
+ $('pause').disabled=!S.active;
+
+ $('wake').textContent='☼ KEEP AWAKE: '+(S.wakeOn?'ON':'OFF');
+
+ $('elapsed').textContent=time(elapsed());
+ $('updates').textContent=S.updates;
+
+ $('factorText').textContent='Calibration factor: '+S.factor.toFixed(6)+' · Applied to subsequent GPS distance only.';
+
+ $('splitCount').textContent=S.splits.length+' recorded';
+
+ renderSplits();
+}
+
+function hav(a,b){
+ let r=x=>x*Math.PI/180,
+ R=6371000,
+ dl=r(b.lat-a.lat),
+ dn=r(b.lon-a.lon),
+ x=Math.sin(dl/2)**2+
+ Math.cos(r(a.lat))*Math.cos(r(b.lat))*Math.sin(dn/2)**2;
+
+ return 2*R*Math.asin(Math.sqrt(x));
+}
+
+function pos(p){
+ let c=p.coords,
+ now=p.timestamp||Date.now(),
+ acc=c.accuracy;
+
+ $('accuracy').textContent='±'+Math.round(acc)+' m';
+
+ if(Number.isFinite(c.heading)&&c.heading>=0){
+  let d=['N','NE','E','SE','S','SW','W','NW'];
+  $('heading').textContent=Math.round(c.heading)+'° '+d[Math.round(c.heading/45)%8];
+ }
+
+ const point={
+  lat:c.latitude,
+  lon:c.longitude,
+  time:now,
+  accuracy:acc
+ };
+
+ if(acc<=maxAcc()&&S.last&&S.last.accuracy<=maxAcc()){
+  let dt=(now-S.last.time)/1000,
+  metres=hav(S.last,point);
+
+  // Suppress GPS jitter and reject implausible jumps.
+  if(dt>0&&dt<=12&&metres>Math.max(2.5,Math.min(acc,S.last.accuracy)*.22)&&metres/dt<75){
+   S.trip+=(metres/1000)*S.factor;
+  }
+ }
+
+ if(Number.isFinite(c.speed)&&c.speed>=0){
+  S.speed=c.speed*3.6;
+ }else if(S.last){
+  let dt=(now-S.last.time)/1000,
+  m=hav(S.last,point);
+  S.speed=dt>0&&dt<=12?m/dt*3.6:0;
+ }
+
+ if(S.speed<250)S.max=Math.max(S.max,S.speed);
+
+ S.last=point;
+ S.updates++;
+ render();
+}
+
+function gpsError(e){
+ let t={
+  1:'Location permission denied. Enable location access in browser settings.',
+  2:'GPS position unavailable. Move to a clearer area.',
+  3:'GPS timed out. Waiting for another fix.'
+ };
+ msg(t[e.code]||'GPS error. Check device location settings.','warn');
+}
+
+async function getWake(){
+ if(!S.wakeOn)return;
+
+ if(!('wakeLock'in navigator)){
+  msg('Wake Lock is not supported here. Disable the device screen timeout manually.','warn');
+  return;
+ }
+
+ try{
+  S.wake=await navigator.wakeLock.request('screen');
+  S.wake.addEventListener('release',()=>S.wake=null);
+ }catch(e){
+  msg('Could not acquire screen wake lock. Check browser and device settings.','warn');
+ }
+}
+
+async function start(){
+ if(!window.isSecureContext){
+  msg('GPS requires HTTPS (or localhost). Upload this file to your HTTPS website.','error');
+  return;
+ }
+
+ if(!navigator.geolocation){
+  msg('This browser does not support geolocation.','error');
+  return;
+ }
+
+ if(S.active)return;
+
+ S.active=true;
+ S.started=Date.now();
+ S.last=null;
+
+ S.watch=navigator.geolocation.watchPosition(
+  pos,
+  gpsError,
+  {
+   enableHighAccuracy:true,
+   maximumAge:0,
+   timeout:15000
+  }
+ );
+
+ await getWake();
+
+ S.timer=setInterval(render,500);
+ render();
+
+ msg('GPS tracking active. Check the accuracy figure before relying on trip distance.');
+}
+
+function pause(){
+ if(S.watch!==null)navigator.geolocation.clearWatch(S.watch);
+
+ S.watch=null;
+
+ if(S.active)S.elapsed+=Date.now()-S.started;
+
+ S.active=false;
+ S.started=0;
+ S.last=null;
+
+ if(S.timer)clearInterval(S.timer);
+ S.timer=null;
+
+ if(S.wake){
+  S.wake.release().catch(()=>{});
+  S.wake=null;
+ }
+
+ render();
+ msg('GPS paused. Your trip, calibration and splits are retained.');
+}
+
+function setUnit(u){
+ S.unit=u;
+
+ $('km').classList.toggle('active',u==='km');
+ $('mi').classList.toggle('active',u==='mi');
+
+ $('manualValue').placeholder='Enter exact trip distance ('+u+')';
+
+ render();
+}
+
+function addSplit(){
+ S.splits.push({
+  trip:S.trip,
+  time:elapsed()
+ });
+
+ render();
+ msg('Split '+S.splits.length+' recorded.');
+}
+
+function renderSplits(){
+ const el=$('splitList');
+
+ if(!S.splits.length){
+  el.className='empty';
+  el.textContent='No splits recorded yet.';
+  return;
+ }
+
+ el.className='';
+
+ let table=document.createElement('table');
+ table.className='splits';
+ table.innerHTML='<thead><tr><th>#</th><th>Split</th><th>Total</th><th>Elapsed</th></tr></thead>';
+
+ let body=document.createElement('tbody'),
+ prev=0;
+
+ S.splits.forEach((x,i)=>{
+  let tr=document.createElement('tr'),
+  v=x.trip-prev;
+
+  [
+   String(i+1),
+   f(S.unit==='km'?v:v*KM_TO_MI,3)+' '+S.unit.toUpperCase(),
+   f(S.unit==='km'?x.trip:x.trip*KM_TO_MI,3),
+   time(x.time)
+  ].forEach(t=>{
+   let td=document.createElement('td');
+   td.textContent=t;
+   tr.appendChild(td);
+  });
+
+  body.appendChild(tr);
+  prev=x.trip;
+ });
+
+ table.appendChild(body);
+ el.replaceChildren(table);
+}
+
+$('start').onclick=start;
+$('pause').onclick=pause;
+
+$('zero').onclick=()=>{
+ if(!confirm('Zero trip distance, maximum speed, elapsed time and splits?'))return;
+
+ S.trip=0;
+ S.max=0;
+ S.elapsed=0;
+
+ if(S.active)S.started=Date.now();
+
+ S.splits=[];
+ render();
+ msg('Trip zeroed.');
+};
+
+$('wake').onclick=async()=>{
+ S.wakeOn=!S.wakeOn;
+
+ if(S.wakeOn&&S.active)await getWake();
+
+ if(!S.wakeOn&&S.wake){
+  await S.wake.release().catch(()=>{});
+  S.wake=null;
+ }
+
+ render();
+};
+
+$('km').onclick=()=>setUnit('km');
+$('mi').onclick=()=>setUnit('mi');
+
+document.querySelectorAll('[data-adjust]').forEach(b=>{
+ b.onclick=()=>{
+  let v=Number(b.dataset.adjust)/(S.unit==='km'?1:KM_TO_MI);
+  S.trip=Math.max(0,S.trip+v);
+  render();
+ };
+});
+
+$('manualSet').onclick=()=>{
+ let v=Number($('manualValue').value);
+
+ if(!$('manualValue').value.trim()||!Number.isFinite(v)||v<0){
+  msg('Enter a valid non-negative distance.','warn');
+  return;
+ }
+
+ S.trip=v/(S.unit==='km'?1:KM_TO_MI);
+ $('manualValue').value='';
+
+ render();
+ msg('Trip reading set.');
+};
+
+$('reverse').onclick=()=>{
+ let v=Number(prompt('Distance to subtract ('+S.unit+'):','0.100'));
+
+ if(!Number.isFinite(v)||v<0)return;
+
+ S.trip=Math.max(0,S.trip-v/(S.unit==='km'?1:KM_TO_MI));
+
+ render();
+ msg('Reverse correction applied.');
+};
+
+$('split').onclick=addSplit;
+
+$('undoSplit').onclick=()=>{
+ if(S.splits.length)S.splits.pop();
+ render();
+};
+
+$('clearSplits').onclick=()=>{
+ if(confirm('Clear all recorded splits?')){
+  S.splits=[];
+  render();
+ }
+};
+
+$('calibrate').onclick=()=>{
+ let m=Number($('measured').value),
+ k=Number($('known').value);
+
+ if(!(m>0&&k>0)){
+  msg('Enter positive measured and known distances.','warn');
+  return;
+ }
+
+ let ratio=k/m;
+
+ if(ratio<.5||ratio>1.5){
+  if(!confirm('This is a large calibration change ('+ratio.toFixed(4)+'). Apply anyway?'))return;
+ }
+
+ S.factor*=ratio;
+
+ $('measured').value='';
+ $('known').value='';
+
+ render();
+ msg('Calibration applied to future GPS distance. Existing trip reading was not changed.');
+};
+
+$('calReset').onclick=()=>{
+ S.factor=1;
+ render();
+ msg('Calibration factor reset to 1.000000.');
+};
+
+$('displaySize').onchange=()=>{
+ let z={
+  normal:'clamp(53px,14vw,94px)',
+  large:'clamp(65px,17vw,112px)',
+  max:'clamp(76px,19vw,130px)'
+ }[$('displaySize').value];
+
+ $('distance').style.fontSize=z;
+};
+
+document.addEventListener('visibilitychange',()=>{
+ if(document.visibilityState==='visible'&&S.active&&S.wakeOn&&!S.wake)getWake();
+});
+
+window.addEventListener('beforeunload',()=>{
+ if(S.watch!==null)navigator.geolocation.clearWatch(S.watch);
+});
+
+render();
+
+})();
+</script>
+</body>
+</html>
